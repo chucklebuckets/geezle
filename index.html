@@ -2,12 +2,26 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>chronodaily</title>
+    <title>Chronological Game</title>
+    <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <main>
+      <h1>Chronological Game</h1>
+      <p id="status" role="status">Loading puzzle…</p>
+      <section id="game" hidden>
+        <div class="timeline-heading"><span>Oldest → newest (left to right, top to bottom)</span></div>
+        <ol id="timeline" aria-label="Timeline, oldest to newest"></ol>
+        <footer>
+          <span id="checks"></span>
+          <button id="check" type="button">Check</button>
+        </footer>
+      </section>
+      <section id="result" hidden aria-live="polite">
+        <h2 id="result-message"></h2>
+      </section>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

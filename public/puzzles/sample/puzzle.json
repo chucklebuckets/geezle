@@ -1,0 +1,82 @@
+[
+  {
+    "id": "john-cena-born",
+    "year": 1977,
+    "img": "images/john-cena-born.webp",
+    "label": "John Cena born",
+    "funFact": "and his name was john cener",
+    "category": "people"
+  },
+  {
+    "id": "disney-world-opened",
+    "year": 1971,
+    "img": "images/disney-world-opened.webp",
+    "label": "Walt Disney World opens",
+    "funFact": "wow dizney",
+    "category": "landmarks"
+  },
+  {
+    "id": "silly-bandz-released",
+    "year": 2008,
+    "img": "images/silly-bandz-released.webp",
+    "label": "Silly Bandz releases",
+    "funFact": "wow bandz",
+    "category": "nostalgia"
+  },
+  {
+    "id": "mobira-cityman-900-released",
+    "year": 1987,
+    "img": "images/mobira-cityman-900-released.webp",
+    "label": "Mobira (Nokia) Cityman 900 releases",
+    "funFact": "Orville Wright stayed airborne for only 12 seconds and covered 120 feet on the first flight.",
+    "category": "aviation"
+  },
+  {
+    "id": "californium-discovered",
+    "year": 1989,
+    "img": "images/californium-discovered.webp",
+    "label": "Californium discovered",
+    "funFact": "cool",
+    "category": "science"
+  },
+  {
+    "id": "nyt-originated",
+    "year": 1851,
+    "img": "images/nyt-originated.webp",
+    "label": "New York Daily Times originates",
+    "funFact": "read it",
+    "category": "technology"
+  },
+  {
+    "id": "maytag-model-32-released",
+    "year": 1937,
+    "img": "images/maytag-model-32-released.webp",
+    "label": "Maytag Model 32 electric gyrator washing machine releases",
+    "funFact": "wow",
+    "category": "technology"
+  },
+  {
+    "id": "hurricane-andrew-struck",
+    "year": 1992,
+    "img": "images/hurricane-andrew-struck.webp",
+    "label": "Hurricane Andrew strikes",
+    "funFact": "bad times",
+    "category": "disaster"
+  },
+  {
+    "id": "godweenstan-the-oneness-released",
+    "year": 1990,
+    "img": "images/godweenstan-the-oneness-released.webp",
+    "label": "GodWeenSatan: The Oneness by Ween releases",
+    "funFact": "tickticktick",
+    "category": "music"
+  },
+  {
+    "id": "wikipedia-launched",
+    "year": 2001,
+    "img": "images/wikipedia-launched.webp",
+    "label": "Wikipedia launches",
+    "funFact": "wiki",
+    "category": "technology"
+  }
+]
