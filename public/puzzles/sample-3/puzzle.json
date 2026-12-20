@@ -1,122 +1,82 @@
 [
   {
-    "id": "john-cena-born",
-    "year": 1977,
-    "img": "images/john-cena-born.webp",
-    "label": "John Cena born",
-    "funFact": "and his name was john cener",
-    "category": "people"
+    "id": "ifunny-release",
+    "year": 2011,
+    "img": "images/ifunny-release.webp",
+    "label": "iFunny releases",
+    "funFact": "",
+    "category": ""
   },
   {
-    "id": "test",
-    "year": 1977,
-    "img": "images/john-cena-born.webp",
-    "label": "John Cena born",
-    "funFact": "and his name was john cener",
-    "category": "people"
+    "id": "gros-michel-to-cavendish",
+    "year": 1965,
+    "img": "images/gros-michel-to-cavendish.webp",
+    "label": "Commercial transition from Gros Michel to Cavendish banana",
+    "funFact": "",
+    "category": ""
   },
   {
-    "id": "test2",
-    "year": 1977,
-    "img": "images/john-cena-born.webp",
-    "label": "John Cena born",
-    "funFact": "and his name was john cener",
-    "category": "people"
+    "id": "juul-launch",
+    "year": 2015,
+    "img": "images/juul-launch.webp",
+    "label": "Juul e-cigarette launches",
+    "funFact": "",
+    "category": ""
   },
   {
-    "id": "test3",
-    "year": 1977,
-    "img": "images/john-cena-born.webp",
-    "label": "John Cena born",
-    "funFact": "and his name was john cener",
-    "category": "people"
+    "id": "adobe-dreamweaver-release",
+    "year": 1997,
+    "img": "images/adobe-dreamweaver-release.webp",
+    "label": "Macromedia releases Dreamweaver (now Adobe Dreamweaver)",
+    "funFact": "",
+    "category": ""
   },
   {
-    "id": "test4",
+    "id": "star-wars-iv-release",
     "year": 1977,
-    "img": "images/john-cena-born.webp",
-    "label": "John Cena born",
-    "funFact": "and his name was john cener",
-    "category": "people"
+    "img": "images/star-wars-iv-release.webp",
+    "label": "Star Wars: Episode IV - A New Hope releases",
+    "funFact": "",
+    "category": ""
   },
   {
-    "id": "test5",
-    "year": 1977,
-    "img": "images/john-cena-born.webp",
-    "label": "John Cena born",
-    "funFact": "and his name was john cener",
-    "category": "people"
+    "id": "sat-administer",
+    "year": 1926,
+    "img": "images/sat-administer.webp",
+    "label": "Scholastic Aptitude Test (now SAT) first administered",
+    "funFact": "",
+    "category": ""
   },
   {
-    "id": "test6",
-    "year": 1977,
-    "img": "images/john-cena-born.webp",
-    "label": "John Cena born",
-    "funFact": "and his name was john cener",
-    "category": "people"
+    "id": "expo-marker-launch",
+    "year": 1976,
+    "img": "images/expo-marker-launch.webp",
+    "label": "Sanford Ink Company launches Expo dry erase marker",
+    "funFact": "",
+    "category": ""
   },
   {
-    "id": "test7",
-    "year": 1977,
-    "img": "images/john-cena-born.webp",
-    "label": "John Cena born",
-    "funFact": "and his name was john cener",
-    "category": "people"
+    "id": "world-trade-center-open",
+    "year": 1973,
+    "img": "images/world-trade-center-open.webp",
+    "label": "World Trade Center (Twin Towers) open",
+    "funFact": "",
+    "category": ""
   },
   {
-    "id": "test8",
-    "year": 1977,
-    "img": "images/john-cena-born.webp",
-    "label": "John Cena born",
-    "funFact": "and his name was john cener",
-    "category": "people"
+    "id": "turing-machine-invented",
+    "year": 1936,
+    "img": "images/turing-machine-invented.webp",
+    "label": "Turing machine invented by Alan Turing",
+    "funFact": "",
+    "category": ""
   },
   {
-    "id": "test9",
-    "year": 1977,
-    "img": "images/john-cena-born.webp",
-    "label": "John Cena born",
-    "funFact": "and his name was john cener",
-    "category": "people"
-  },
-  {
-    "id": "test10",
-    "year": 1977,
-    "img": "images/john-cena-born.webp",
-    "label": "John Cena born",
-    "funFact": "and his name was john cener",
-    "category": "people"
-  },
-  {
-    "id": "test11",
-    "year": 1977,
-    "img": "images/john-cena-born.webp",
-    "label": "John Cena born",
-    "funFact": "and his name was john cener",
-    "category": "people"
-  },
-  {
-    "id": "test12",
-    "year": 1977,
-    "img": "images/john-cena-born.webp",
-    "label": "John Cena born",
-    "funFact": "and his name was john cener",
-    "category": "people"
-  },
-  {
-    "id": "test13",
-    "year": 1977,
-    "img": "images/john-cena-born.webp",
-    "label": "John Cena born",
-    "funFact": "and his name was john cener",
-    "category": "people"
-  },
-  {
-    "id": "test14",
-    "year": 1977,
-    "img": "images/john-cena-born.webp",
-    "label": "John Cena born",
-    "funFact": "and his name was john cener",
-    "category": "people"
+    "id": "dum-dum-butterscotch-introduce",
+    "year": 1924,
+    "img": "images/dum-dum-butterscotch-introduce.webp",
+    "label": "Dum-Dum launches Butterscotch flavor",
+    "funFact": "",
+    "category": ""
   }
 ]
