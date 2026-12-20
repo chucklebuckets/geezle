@@ -1,0 +1,194 @@
+/* Temporary tutorial styles, separate from the actual game board. */
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.title-row h1 { margin: 0; }
+.title-row .tutorial-help { margin-inline-start: auto; }
+.puzzle-select { display: flex; gap: 4px; align-items: center; }
+.puzzle-select button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+  color: #333;
+  background: white;
+  font-size: .9rem;
+  line-height: 1;
+}
+.puzzle-select button:hover { background: #e9e9e9; }
+.puzzle-select button[aria-pressed="true"] { background: #222; color: white; border-color: #222; }
+.tutorial-help,
+.tutorial-close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  padding: 0;
+  border: 1px solid #aaa;
+  background: white;
+  color: #222;
+  font-weight: 700;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.tutorial-help:hover,
+.tutorial-close:hover { background: #e9e9e9; }
+
+#tutorial {
+  --demo-gap: 24px;
+  width: min(680px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: #fff;
+  color: #222;
+  box-shadow: 0 16px 60px #0003;
+}
+#tutorial::backdrop { background: #0007; }
+.tutorial-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.tutorial-header h2 { font-size: 1.35rem; margin: 0; }
+.tutorial-close { font-size: 1.4rem; }
+.tutorial-goal { font-size: .9rem; color: #555; margin: 5px 0 18px; }
+.tutorial-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.tutorial-example {
+  min-width: 0;
+  padding: 14px;
+  background: #f6f6f6;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+.tutorial-example h3 { margin: 0 0 12px; font-size: .95rem; }
+.demo-track {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--demo-gap);
+  padding: 8px 0;
+}
+.demo-card {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  padding: 6px;
+  border-bottom-width: 6px;
+  font-weight: 700;
+  font-size: .95rem;
+  letter-spacing: -.02em;
+}
+.demo-labeled { min-width: 0; text-align: center; }
+.demo-labeled span {
+  display: block;
+  margin-top: 6px;
+  font-size: .73rem;
+  line-height: 1.25;
+}
+.demo-solution { font-size: .76rem; margin: 0 0 10px; color: #555; }
+.demo-pair-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 9px;
+  align-items: center;
+  margin-top: 7px;
+  font-size: .75rem;
+  line-height: 1.2;
+}
+.demo-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr);
+  gap: 4px;
+  align-items: center;
+}
+.demo-pair .demo-card {
+  font-size: .8rem;
+  min-height: 38px;
+  padding: 3px;
+  border-bottom-width: 3px;
+}
+.demo-dot { width: 12px; height: 12px; border-radius: 50%; }
+.demo-green { background: #238447; }
+.demo-orange { background: #edaa21; }
+.demo-red { background: #d63d3d; }
+.demo-group-swap,
+.demo-group-static { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.demo-linked-group {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--demo-gap);
+  grid-column: span 2;
+  min-width: 0;
+}
+.demo-linked-group .demo-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.demo-note, .tutorial-footnote {
+  color: #555;
+  font-size: .78rem;
+  line-height: 1.35;
+}
+.demo-note { margin: 8px 0 0; }
+.tutorial-footnote { margin: 14px 0 0; text-align: center; }
+
+/* Loop slowly, with a long pause before and after each movement. */
+#tutorial[open] .demo-swap-left { animation: tutorial-swap-right 5s ease-in-out infinite; }
+#tutorial[open] .demo-swap-right { animation: tutorial-swap-left 5s ease-in-out infinite; }
+#tutorial[open] .demo-moving-group { animation: tutorial-group-right 5s ease-in-out infinite; }
+#tutorial[open] .demo-moving-single { animation: tutorial-single-left 5s ease-in-out infinite, tutorial-clear-feedback 5s linear infinite; }
+#tutorial[open] .demo-moving-group .demo-card { animation: tutorial-clear-feedback 5s linear infinite; }
+@keyframes tutorial-swap-right {
+  0%, 20%, 100% { transform: translate(0, 0); }
+  28%, 86% { transform: translate(calc(50% + var(--demo-gap) / 2), -8px); }
+  38%, 76% { transform: translate(calc(100% + var(--demo-gap)), 0); }
+}
+@keyframes tutorial-swap-left {
+  0%, 20%, 100% { transform: translate(0, 0); }
+  28%, 86% { transform: translate(calc(-50% - var(--demo-gap) / 2), 8px); }
+  38%, 76% { transform: translate(calc(-100% - var(--demo-gap)), 0); }
+}
+@keyframes tutorial-group-right {
+  0%, 20%, 100% { transform: translate(0, 0); }
+  28%, 86% { transform: translate(calc(25% + var(--demo-gap) / 4), -8px); }
+  38%, 76% { transform: translate(calc(50% + var(--demo-gap) / 2), 0); }
+}
+@keyframes tutorial-single-left {
+  0%, 20%, 100% { transform: translate(0, 0); }
+  28%, 86% { transform: translate(calc(-100% - var(--demo-gap)), 8px); }
+  38%, 76% { transform: translate(calc(-200% - 2 * var(--demo-gap)), 0); }
+}
+@keyframes tutorial-clear-feedback {
+  0%, 20%, 100% { border-bottom-color: #d63d3d; }
+  38%, 93% { border-bottom-color: transparent; }
+}
+.demo-static-result { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #tutorial[open] .demo-card,
+  #tutorial[open] .demo-linked-group,
+  #tutorial[open] .demo-moving-group .demo-card { animation: none; }
+  .demo-static-result { display: grid; }
+}
+@media (max-width: 540px) {
+  #tutorial { padding: 15px; --demo-gap: 20px; }
+  .tutorial-grid { grid-template-columns: 1fr; }
+  .tutorial-example { padding: 12px; }
+  .demo-track { max-width: 300px; margin-inline: auto; }
+  .demo-pair-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

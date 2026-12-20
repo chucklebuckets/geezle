@@ -42,11 +42,13 @@ test('checking locks correct absolute positions; swapping remains available for 
   assert.equal(g.move(0, 1), false);
 });
 
-test('swapping still works after a check when nothing is correct', () => {
-  const g = makeGame(2, 3, 1);
+test('a green pair swaps with a two-slot footprint of separate tiles', () => {
+  const g = makeGame(3, 4, 2, 1, 5);
   g.check();
+  assert.deepEqual(g.swapTargetIndices(0, 2), [2, 3]);
   assert.equal(g.move(0, 2), true);
-  assert.deepEqual(years(g), [1, 3, 2]);
+  assert.deepEqual(years(g), [2, 1, 3, 4, 5]);
+  assert.deepEqual(g.relativeFeedback, ['unchecked', 'unchecked', 'adjacent', 'unchecked']);
 });
 
 test('third failed check loses, and further moves/checks do nothing', () => {
@@ -80,6 +82,7 @@ test('loss reveal fixes oldest wrong slot one swap at a time without moving corr
   assert.deepEqual(g.revealNextSwap(), { from: 4, to: 2 });
   assert.deepEqual(years(g), [1, 2, 3, 4, 5]);
   assert.deepEqual(feedback(g), Array(5).fill('correct'));
+  assert.deepEqual(g.relativeFeedback, Array(4).fill('adjacent'));
   assert.equal(g.revealNextSwap(), null);
   assert.equal(g.outcome, 'lost');
   assert.equal(g.checksRemaining, 0);
@@ -101,4 +104,201 @@ test('solution reveal is unavailable after a win', () => {
   g.check();
   assert.equal(g.outcome, 'won');
   assert.equal(g.revealNextSwap(), null);
+});
+
+test('relative feedback grades adjacent, ordered non-adjacent, and reversed pairs', () => {
+  const g = makeGame(3, 4, 1, 5, 2);
+  assert.deepEqual(g.relativeFeedback, Array(4).fill('unchecked'));
+  g.check();
+  assert.deepEqual(g.relativeFeedback, ['adjacent', 'reversed', 'ordered', 'reversed']);
+  assert.deepEqual(g.groupIndices(0), [0, 1]);
+  assert.deepEqual(g.groupIndices(1), [0, 1]);
+  assert.deepEqual(g.groupIndices(2), [2]);
+  assert.deepEqual(g.swapTargetIndices(0, 1), [1, 2]);
+  assert.equal(g.canSwap(0, 0), false);
+});
+
+test('green chains move together; other relative feedback clears only on affected pairs', () => {
+  const g = makeGame(3, 4, 6, 5, 1, 2, 7, 8);
+  g.check();
+  assert.deepEqual(g.relativeFeedback, ['adjacent', 'ordered', 'reversed', 'reversed', 'adjacent', 'ordered', 'adjacent']);
+  assert.equal(g.move(1, 3), true);
+  assert.deepEqual(years(g), [6, 5, 3, 4, 1, 2, 7, 8]);
+  assert.deepEqual(g.relativeFeedback, ['unchecked', 'unchecked', 'adjacent', 'unchecked', 'adjacent', 'ordered', 'adjacent']);
+  assert.deepEqual(g.groupIndices(2), [2, 3]);
+  assert.deepEqual(g.groupIndices(3), [2, 3]);
+  assert.deepEqual(feedback(g), ['unchecked', 'unchecked', 'unchecked', 'unchecked', 'incorrect', 'incorrect', 'correct', 'correct']);
+});
+
+test('left, middle, or right grabbed card anchors the corresponding footprint', () => {
+  for (const offset of [0, 1, 2]) {
+    const g = makeGame(4, 5, 6, 3, 2, 1, 7, 8);
+    g.check();
+    assert.deepEqual(g.swapTargetIndices(offset, 3 + offset), [3, 4, 5]);
+    assert.equal(g.move(offset, 3 + offset), true);
+    assert.deepEqual(years(g), [3, 2, 1, 4, 5, 6, 7, 8]);
+    assert.deepEqual(g.relativeFeedback, ['unchecked', 'unchecked', 'unchecked', 'adjacent', 'adjacent', 'unchecked', 'adjacent']);
+  }
+});
+
+test('a group cannot be dropped into a footprint that hits a locked slot or the board edge', () => {
+  const g = makeGame(4, 5, 3, 2, 1);
+  g.check();
+  const before = [...g.relativeFeedback];
+  assert.equal(g.canSwap(0, 2), false);
+  assert.equal(g.canSwap(0, 4), false);
+  assert.equal(g.canSwap(1, 3), false);
+  assert.equal(g.move(0, 2), false);
+  assert.deepEqual(years(g), [4, 5, 3, 2, 1]);
+  assert.deepEqual(g.relativeFeedback, before);
+  assert.deepEqual(g.swapTargetIndices(0, 3), [3, 4]);
+  assert.equal(g.move(0, 3), true);
+  assert.deepEqual(years(g), [2, 1, 3, 4, 5]);
+  assert.equal(g.slots[2].feedback, 'correct');
+});
+
+test('an adjacent unequal group swaps whole, never splitting either green chain', () => {
+  const g = makeGame(4, 5, 1, 2, 3, 6);
+  g.check();
+  assert.deepEqual(g.groupIndices(3), [2, 3, 4]);
+  assert.equal(g.canSwap(0, 1), false);
+  assert.deepEqual(g.swapTargetIndices(0, 2), [3, 4]);
+  assert.deepEqual(g.swapTargetIndices(0, 3), [3, 4]);
+  assert.deepEqual(g.swapTargetIndices(2, 0), [0, 1, 2]);
+  assert.equal(g.move(0, 2), true);
+  assert.deepEqual(years(g), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(g.relativeFeedback, ['adjacent', 'adjacent', 'unchecked', 'adjacent', 'unchecked']);
+});
+
+test('a pair can trade places with its adjacent singleton between two locked slots', () => {
+  const g = makeGame(1, 3, 4, 2, 5);
+  g.check();
+  assert.deepEqual(feedback(g), ['correct', 'incorrect', 'incorrect', 'incorrect', 'correct']);
+  assert.deepEqual(g.swapTargetIndices(1, 3), [2, 3]);
+  assert.deepEqual(g.swapTargetIndices(2, 3), [2, 3]);
+  assert.equal(g.move(1, 3), true);
+  assert.deepEqual(years(g), [1, 2, 3, 4, 5]);
+  assert.deepEqual(feedback(g), ['correct', 'unchecked', 'unchecked', 'unchecked', 'correct']);
+  assert.deepEqual(g.relativeFeedback, ['unchecked', 'unchecked', 'adjacent', 'unchecked']);
+});
+
+test('a singleton can trade places with a neighboring triple on its right', () => {
+  const g = makeGame(1, 5, 2, 3, 4, 6);
+  g.check();
+  assert.deepEqual(g.swapTargetIndices(1, 3), [4]);
+  assert.equal(g.move(1, 3), true);
+  assert.deepEqual(years(g), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(g.relativeFeedback, ['unchecked', 'adjacent', 'adjacent', 'unchecked', 'unchecked']);
+});
+
+test('a triple can move left over its adjacent singleton', () => {
+  const g = makeGame(1, 5, 2, 3, 4, 6);
+  g.check();
+  assert.deepEqual(g.swapTargetIndices(4, 1), [1, 2, 3]);
+  assert.equal(g.move(4, 1), true);
+  assert.deepEqual(years(g), [1, 2, 3, 4, 5, 6]);
+});
+
+test('unequal non-adjacent groups cannot rotate or cut another chain', () => {
+  const g = makeGame(5, 6, 4, 1, 2, 3, 7);
+  g.check();
+  assert.equal(g.canSwap(0, 3), false);
+  assert.equal(g.canSwap(0, 4), false);
+  // A normal anchored triple can still exchange with a pair plus singleton.
+  assert.deepEqual(g.swapTargetIndices(3, 0), [0, 1, 2]);
+  assert.equal(g.move(0, 3), false);
+  assert.deepEqual(years(g), [5, 6, 4, 1, 2, 3, 7]);
+});
+
+test('a neighboring unequal group cannot rotate across a locked slot', () => {
+  const g = makeGame(4, 5, 3, 1, 2, 6);
+  g.check();
+  assert.equal(g.canSwap(0, 2), false);
+  assert.equal(g.canSwap(2, 0), false);
+  assert.equal(g.move(0, 2), false);
+  assert.deepEqual(years(g), [4, 5, 3, 1, 2, 6]);
+});
+
+test('equal-size groups can exchange across a locked slot without moving it', () => {
+  const g = makeGame(4, 5, 3, 1, 2);
+  g.check();
+  assert.equal(g.canMove(2), false);
+  assert.equal(g.canSwap(1, 4), true);
+  assert.equal(g.move(1, 4), true);
+  assert.deepEqual(years(g), [1, 2, 3, 4, 5]);
+  assert.deepEqual(g.relativeFeedback, ['adjacent', 'unchecked', 'unchecked', 'adjacent']);
+  assert.equal(g.slots[2].feedback, 'correct');
+  assert.equal(g.check(), 'won');
+  assert.deepEqual(g.relativeFeedback, Array(4).fill('adjacent'));
+});
+
+test('selecting a member of a longer green chain moves the entire chain', () => {
+  const g = makeGame(4, 5, 6, 1, 2, 3);
+  g.check();
+  assert.deepEqual(g.groupIndices(1), [0, 1, 2]);
+  assert.deepEqual(g.groupIndices(4), [3, 4, 5]);
+  assert.equal(g.move(1, 4), true);
+  assert.deepEqual(years(g), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(g.relativeFeedback, ['adjacent', 'adjacent', 'unchecked', 'adjacent', 'adjacent']);
+});
+
+test('ties use a consistent solution assignment without anchoring incorrect green chains', () => {
+  const g = new TimelineGame([
+    item(2, '2a'), item(2, '2b'), item(1), item(3),
+  ], () => .999);
+  g.check();
+  assert.deepEqual(feedback(g), ['incorrect', 'correct', 'incorrect', 'correct']);
+  assert.deepEqual(g.relativeFeedback, ['ordered', 'reversed', 'ordered']);
+  // The already-correct 2 gets its own rank; the other 2 must stay movable.
+  assert.equal(g.canMove(1), false);
+  assert.equal(g.canMove(0), true);
+  assert.equal(g.move(0, 2), true);
+  assert.equal(g.check(), 'won');
+});
+
+test('hovering the second card with the first card of a pair shifts it right by one', () => {
+  const g = makeGame(1, 3, 4, 2, 5);
+  g.check();
+  assert.deepEqual(g.swapTargetIndices(1, 2), [2, 3]);
+  assert.equal(g.move(1, 2), true);
+  assert.deepEqual(years(g), [1, 2, 3, 4, 5]);
+  assert.deepEqual(feedback(g), ['correct', 'unchecked', 'unchecked', 'unchecked', 'correct']);
+  assert.deepEqual(g.relativeFeedback, ['unchecked', 'unchecked', 'adjacent', 'unchecked']);
+});
+
+test('hovering the first card with the second card of a pair shifts it left by one', () => {
+  const g = makeGame(1, 4, 2, 3, 5);
+  g.check();
+  assert.deepEqual(g.swapTargetIndices(3, 2), [1, 2]);
+  assert.equal(g.move(3, 2), true);
+  assert.deepEqual(years(g), [1, 2, 3, 4, 5]);
+  assert.deepEqual(g.relativeFeedback, ['unchecked', 'adjacent', 'unchecked', 'unchecked']);
+});
+
+test('a triple moves one slot using its middle card as the anchor', () => {
+  const g = makeGame(1, 3, 4, 5, 2, 6);
+  g.check();
+  assert.deepEqual(g.swapTargetIndices(2, 3), [2, 3, 4]);
+  assert.equal(g.move(2, 3), true);
+  assert.deepEqual(years(g), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(g.relativeFeedback, ['unchecked', 'unchecked', 'adjacent', 'adjacent', 'unchecked']);
+});
+
+test('a triple can shift two slots over a whole green pair but not just one member', () => {
+  const g = makeGame(1, 4, 5, 6, 2, 3, 7);
+  g.check();
+  assert.equal(g.canSwap(1, 2), false);
+  assert.equal(g.canSwap(2, 2), false);
+  assert.deepEqual(g.swapTargetIndices(1, 3), [3, 4, 5]);
+  assert.equal(g.move(1, 3), true);
+  assert.deepEqual(years(g), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(g.relativeFeedback, ['unchecked', 'adjacent', 'unchecked', 'adjacent', 'adjacent', 'unchecked']);
+});
+
+test('short shifts cannot enter a locked slot', () => {
+  const g = makeGame(4, 5, 3, 1, 2);
+  g.check();
+  assert.deepEqual(g.swapTargetIndices(0, 1), []);
+  assert.equal(g.move(0, 1), false);
+  assert.deepEqual(years(g), [4, 5, 3, 1, 2]);
 });

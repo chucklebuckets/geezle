@@ -1,0 +1,82 @@
+[
+  {
+    "id": "minecraft-release",
+    "year": 2009,
+    "img": "images/minecraft-release.webp",
+    "label": "Minecraft releases",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "smosh-100k",
+    "year": 2007,
+    "img": "images/smosh-100k.webp",
+    "label": "Smosh is the first YouTube channel to reach 100k subscribers",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "charlie-the-unicorn-release",
+    "year": 2005,
+    "img": "images/charlie-the-unicorn-release.webp",
+    "label": "Charlie the Unicorn releases",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "nerf-sharpshooter-release",
+    "year": 1992,
+    "img": "images/nerf-sharpshooter-release.webp",
+    "label": "Nerf releases the Sharpshooter",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "montenegro-independence",
+    "year": 2006,
+    "img": "images/montenegro-independence.webp",
+    "label": "Montenegro declares independence",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "burj-khalifa-open",
+    "year": 2010,
+    "img": "images/burj-khalifa-open.webp",
+    "label": "Burj Khalifa opens",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "toblerone-origin",
+    "year": 1908,
+    "img": "images/toblerone-origin.webp",
+    "label": "Toblerone first produced",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "panama-indendence",
+    "year": 1903,
+    "img": "images/panama-indendence.webp",
+    "label": "Panama declares independence",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "old-navy-launch",
+    "year": 1994,
+    "img": "images/old-navy-launch.webp",
+    "label": "Old Navy launches",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "lego-yellow-submarine-release",
+    "year": 2016,
+    "img": "images/lego-yellow-submarine-release.webp",
+    "label": "LEGO releases The Beatles Yellow Submarine set",
+    "funFact": "",
+    "category": ""
+  }
+]
