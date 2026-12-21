@@ -11,35 +11,7 @@
     <main>
       <div class="title-row">
         <h1>GEEZLE</h1>
-        <form class="puzzle-select" method="get" aria-label="Sample puzzles">
-          <button
-            type="submit"
-            name="puzzle"
-            value="1"
-            aria-label="Sample puzzle 1"
-            aria-pressed="false"
-          >
-            1
-          </button>
-          <button
-            type="submit"
-            name="puzzle"
-            value="2"
-            aria-label="Sample puzzle 2"
-            aria-pressed="false"
-          >
-            2
-          </button>
-          <button
-            type="submit"
-            name="puzzle"
-            value="3"
-            aria-label="Sample puzzle 3"
-            aria-pressed="false"
-          >
-            3
-          </button>
-        </form>
+        <button id="archive-open" type="button" aria-haspopup="dialog" aria-controls="archive" disabled>Archive</button>
         <button id="alt-mouse" type="button" aria-pressed="false" disabled>test alt mouse</button>
         <button
           id="tutorial-open"
@@ -67,6 +39,17 @@
         <h2 id="result-message"></h2>
       </section>
     </main>
+    <dialog id="archive" aria-labelledby="archive-title">
+      <header class="archive-header">
+        <h2 id="archive-title">Puzzle archive</h2>
+        <form method="dialog">
+          <button type="submit" class="tutorial-close" aria-label="Close archive" autofocus>×</button>
+        </form>
+      </header>
+      <div id="archive-today"></div>
+      <ol id="archive-list" aria-label="Previous puzzles"></ol>
+      <p id="archive-empty" hidden>No previous puzzles yet.</p>
+    </dialog>
     <dialog id="tutorial" aria-labelledby="tutorial-title">
       <header class="tutorial-header">
         <h2 id="tutorial-title">The timeline is scrambled; put it back in chronological order!</h2>

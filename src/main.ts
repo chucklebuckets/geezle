@@ -1,19 +1,7 @@
 import { TimelineGame, type RelativeFeedback, type CheckSnapshot } from './game.ts';
 import { loadPuzzle } from './puzzle.ts';
 
-// Temporary sample puzzle navigation. A page reload gives each selection
-// a clean game state, including any in-progress solution animation.
-const PUZZLE_PATHS = {
-  '1': './puzzles/sample-1/puzzle.json',
-  '2': './puzzles/sample-2/puzzle.json',
-  '3': './puzzles/sample-3/puzzle.json',
-} as const;
-const requestedPuzzle = new URLSearchParams(window.location.search).get('puzzle');
-const selectedPuzzle = requestedPuzzle === '2' || requestedPuzzle === '3' ? requestedPuzzle : '1';
-const PUZZLE_PATH = PUZZLE_PATHS[selectedPuzzle];
-document.querySelectorAll<HTMLButtonElement>('.puzzle-select button').forEach((button) => {
-  button.setAttribute('aria-pressed', String(button.value === selectedPuzzle));
-});
+import { isPuzzleDate, loadArchive, localDateKey, selectedDate, setupArchive } from './archive.ts';
 
 const timeline = document.querySelector<HTMLOListElement>('#timeline')!;
 const gameSection = document.querySelector<HTMLElement>('#game')!;
@@ -50,10 +38,7 @@ function renderBoard(snapshot?: CheckSnapshot): void {
     const after = board.relativeFeedback[index] ?? 'unchecked';
     tile.dataset.before = before;
     tile.dataset.after = after;
-    tile.setAttribute(
-      'aria-label',
-      `Slot ${index + 1}: ${slot.item.label}${slot.feedback === 'correct' ? ', correct and locked' : slot.feedback === 'incorrect' ? ', incorrect' : ''}${after === 'unchecked' ? '' : ', ' + relativeDescription[after]}`,
-    );
+    tile.setAttribute('aria-label', `Slot ${index + 1}: ${slot.item.label}${slot.feedback === 'correct' ? ', correct and locked' : slot.feedback === 'incorrect' ? ', incorrect' : ''}${after === 'unchecked' ? '' : ', ' + relativeDescription[after]}`);
     if (!snapshot && game.canMove(index)) tile.classList.add('movable');
 
     const imageBox = document.createElement('div');
@@ -95,10 +80,10 @@ function updateControls(): void {
   altMouseButton.disabled = game.checksUsed > 0 || game.outcome !== 'playing';
   altMouseButton.setAttribute('aria-pressed', String(altMouse));
   status.textContent = altMouse
-    ? 'Try to put the timeline in chronological order! Drag tiles to reorder their positions.'
+    ? 'Drag tiles to reorder the timeline.'
     : game.checksUsed === 0
-      ? 'Try to put the timeline in chronological order! Drag tiles to swap their positions.'
-      : 'Try to put the timeline in chronological order! Drag tiles or green clumps to swap them. Correct slots are locked.';
+      ? 'Drag one tile onto another to swap their positions.'
+      : 'Drag tiles or green-linked groups to swap them. Correct slots are locked.';
 
   if (game.outcome !== 'playing') {
     status.hidden = true;
@@ -115,22 +100,14 @@ function render(): void {
 // Animate the solution reveal using the cards' previous screen positions.
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 function positions(): Map<string, DOMRect> {
-  return new Map(
-    Array.from(timeline.querySelectorAll<HTMLElement>('.tile'), (tile) => [
-      tile.dataset.itemId!,
-      tile.getBoundingClientRect(),
-    ]),
-  );
+  return new Map(Array.from(timeline.querySelectorAll<HTMLElement>('.tile'),
+    tile => [tile.dataset.itemId!, tile.getBoundingClientRect()]));
 }
 
-function animatePositions(
-  before: Map<string, DOMRect>,
-  duration: number,
-  arc = false,
-): Promise<void> {
+function animatePositions(before: Map<string, DOMRect>, duration: number, arc = false): Promise<void> {
   const animations: Promise<unknown>[] = [];
   for (const tile of timeline.querySelectorAll<HTMLElement>('.tile')) {
-    tile.getAnimations().forEach((animation) => animation.cancel());
+    tile.getAnimations().forEach(animation => animation.cancel());
     const previous = before.get(tile.dataset.itemId!);
     if (!previous) continue;
     const next = tile.getBoundingClientRect();
@@ -143,15 +120,13 @@ function animatePositions(
       const length = Math.hypot(x, y);
       const lift = Math.min(34, length / 4);
       keyframes.push({
-        transform: `translate(${x / 2 - (y / length) * lift}px, ${y / 2 + (x / length) * lift}px)`,
-        offset: 0.5,
+        transform: `translate(${x / 2 - y / length * lift}px, ${y / 2 + x / length * lift}px)`,
+        offset: .5,
       });
     }
     keyframes.push({ transform: 'translate(0, 0)' });
-    const animation = tile.animate(keyframes, {
-      duration: reducedMotion.matches ? 0 : duration,
-      easing: 'ease-in-out',
-    });
+    const animation = tile.animate(keyframes,
+      { duration: reducedMotion.matches ? 0 : duration, easing: 'ease-in-out' });
     animations.push(animation.finished.catch(() => undefined));
   }
   return Promise.all(animations).then(() => undefined);
@@ -171,21 +146,12 @@ function animateBoardChange(before: Map<string, DOMRect>, duration = 250): void 
 }
 
 function viewLastCheck(show: boolean): void {
-  if (
-    !game ||
-    game.outcome !== 'playing' ||
-    drag ||
-    !game.lastCheck ||
-    show === previewingLastCheck
-  )
-    return;
+  if (!game || game.outcome !== 'playing' || drag || !game.lastCheck ||
+      show === previewingLastCheck) return;
   const before = positions();
   previewingLastCheck = show;
   timeline.classList.toggle('last-check-preview', show);
-  timeline.setAttribute(
-    'aria-label',
-    show ? 'Timeline as of last check' : 'Timeline, oldest to newest',
-  );
+  timeline.setAttribute('aria-label', show ? 'Timeline as of last check' : 'Timeline, oldest to newest');
   renderBoard(show ? game.lastCheck : undefined);
   animateBoardChange(before);
 }
@@ -196,7 +162,7 @@ lastCheckButton.addEventListener('focus', () => {
   if (lastCheckButton.matches(':focus-visible')) viewLastCheck(true);
 });
 lastCheckButton.addEventListener('blur', () => viewLastCheck(false));
-lastCheckButton.addEventListener('pointerup', (event) => {
+lastCheckButton.addEventListener('pointerup', event => {
   if (event.pointerType === 'touch') viewLastCheck(false);
 });
 lastCheckButton.addEventListener('pointercancel', () => viewLastCheck(false));
@@ -237,43 +203,30 @@ function tileAt(x: number, y: number): HTMLElement | null {
   return tile && timeline.contains(tile) ? tile : null;
 }
 
-timeline.addEventListener('pointerdown', (event) => {
-  if (drag || previewingLastCheck || transitioning || !event.isPrimary || event.button !== 0)
-    return;
+timeline.addEventListener('pointerdown', event => {
+  if (drag || previewingLastCheck || transitioning || !event.isPrimary || event.button !== 0) return;
   const tile = (event.target as HTMLElement).closest<HTMLElement>('.tile');
   if (!tile) return;
   const index = Number(tile.dataset.index);
   if (!game.canMove(index)) {
-    if (game.outcome === 'playing' && tile.classList.contains('correct'))
-      lockedFeedback(tile, event.pointerType);
+    if (game.outcome === 'playing' && tile.classList.contains('correct')) lockedFeedback(tile, event.pointerType);
     return;
   }
   const original = Array.from(timeline.children) as HTMLElement[];
   const bounds = timeline.getBoundingClientRect();
-  const insertion = altMouse
-    ? {
-        original,
-        index,
-        cells: original.map((card) => {
-          const rect = card.getBoundingClientRect();
-          return {
-            x: rect.left - bounds.left,
-            y: rect.top - bounds.top,
-            width: rect.width,
-            height: rect.height,
-          };
-        }),
-      }
-    : null;
-  drag = {
+  const insertion = altMouse ? {
+    original,
     index,
-    pointerId: event.pointerId,
-    startX: event.clientX,
-    startY: event.clientY,
-    tiles: game.groupIndices(index).map((i) => timeline.children[i] as HTMLElement),
-    ghost: null,
-    targets: [],
-    insertion,
+    cells: original.map(card => {
+      const rect = card.getBoundingClientRect();
+      return { x: rect.left - bounds.left, y: rect.top - bounds.top, width: rect.width, height: rect.height };
+    }),
+  } : null;
+  drag = {
+    index, pointerId: event.pointerId,
+    startX: event.clientX, startY: event.clientY,
+    tiles: game.groupIndices(index).map(i => timeline.children[i] as HTMLElement),
+    ghost: null, targets: [], insertion,
   };
   timeline.setPointerCapture(event.pointerId);
 });
@@ -284,14 +237,8 @@ function insertionIndex(active: Drag, x: number, y: number): number | null {
   let closest = active.index;
   let distance = Infinity;
   active.insertion!.cells.forEach((cell, index) => {
-    const d = Math.hypot(
-      x - bounds.left - cell.x - cell.width / 2,
-      y - bounds.top - cell.y - cell.height / 2,
-    );
-    if (d < distance) {
-      distance = d;
-      closest = index;
-    }
+    const d = Math.hypot(x - bounds.left - cell.x - cell.width / 2, y - bounds.top - cell.y - cell.height / 2);
+    if (d < distance) { distance = d; closest = index; }
   });
   return closest;
 }
@@ -301,12 +248,12 @@ function previewInsertion(active: Drag, to: number): void {
   if (preview.index === to) return;
   const before = positions();
   const order = game.insertionOrder(active.index, to) ?? preview.original.map((_, index) => index);
-  timeline.append(...order.map((index) => preview.original[index]));
+  timeline.append(...order.map(index => preview.original[index]));
   preview.index = to;
   void animatePositions(before, 150);
 }
 
-timeline.addEventListener('pointermove', (event) => {
+timeline.addEventListener('pointermove', event => {
   if (!drag || drag.pointerId !== event.pointerId) return;
   if (!drag.ghost) {
     if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6) return;
@@ -314,8 +261,8 @@ timeline.addEventListener('pointermove', (event) => {
     ghost.className = 'drag-ghost';
     ghost.setAttribute('aria-hidden', 'true');
     const gap = 8;
-    const width =
-      drag.tiles.reduce((sum, tile) => sum + tile.offsetWidth, 0) + gap * (drag.tiles.length - 1);
+    const width = drag.tiles.reduce((sum, tile) => sum + tile.offsetWidth, 0) +
+      gap * (drag.tiles.length - 1);
     ghost.style.width = `${Math.min(width, window.innerWidth - 16)}px`;
     ghost.style.gridTemplateColumns = `repeat(${drag.tiles.length}, minmax(0, 1fr))`;
     // Keep the grabbed member, not the middle of the whole chain, under
@@ -326,7 +273,7 @@ timeline.addEventListener('pointermove', (event) => {
     const cardWidth = (ghostWidth - gap * (drag.tiles.length - 1)) / drag.tiles.length;
     const anchorX = grabbedOffset * (cardWidth + gap) + cardWidth / 2;
     ghost.style.transform = `translate(-${anchorX}px, -50%)`;
-    drag.tiles.forEach((tile) => {
+    drag.tiles.forEach(tile => {
       ghost.append(tile.cloneNode(true));
       tile.classList.add(drag!.insertion ? 'insertion-gap' : 'dragging');
     });
@@ -342,28 +289,23 @@ timeline.addEventListener('pointermove', (event) => {
   }
 
   const target = tileAt(event.clientX, event.clientY);
-  drag.targets.forEach((tile) => tile.classList.remove('drop-target'));
+  drag.targets.forEach(tile => tile.classList.remove('drop-target'));
   const to = target ? Number(target.dataset.index) : -1;
-  drag.targets = game
-    .swapTargetIndices(drag.index, to)
-    .map((index) => timeline.children[index] as HTMLElement);
-  drag.targets.forEach((tile) => tile.classList.add('drop-target'));
+  drag.targets = game.swapTargetIndices(drag.index, to)
+    .map(index => timeline.children[index] as HTMLElement);
+  drag.targets.forEach(tile => tile.classList.add('drop-target'));
 });
 
 function finishDrag(event: PointerEvent, commit: boolean): void {
   if (!drag || drag.pointerId !== event.pointerId) return;
   const active = drag;
   drag = null;
-  const target =
-    commit && active.ghost && !active.insertion ? tileAt(event.clientX, event.clientY) : null;
-  const insertTo =
-    commit && active.ghost && active.insertion
-      ? insertionIndex(active, event.clientX, event.clientY)
-      : null;
+  const target = commit && active.ghost && !active.insertion ? tileAt(event.clientX, event.clientY) : null;
+  const insertTo = commit && active.ghost && active.insertion ? insertionIndex(active, event.clientX, event.clientY) : null;
   const before = active.insertion && active.ghost ? positions() : null;
   active.ghost?.remove();
-  active.tiles.forEach((tile) => tile.classList.remove('dragging', 'insertion-gap'));
-  active.targets.forEach((tile) => tile.classList.remove('drop-target'));
+  active.tiles.forEach(tile => tile.classList.remove('dragging', 'insertion-gap'));
+  active.targets.forEach(tile => tile.classList.remove('drop-target'));
   if (timeline.hasPointerCapture(event.pointerId)) timeline.releasePointerCapture(event.pointerId);
 
   if (active.insertion && active.ghost) {
@@ -373,15 +315,14 @@ function finishDrag(event: PointerEvent, commit: boolean): void {
   } else if (target && game.move(active.index, Number(target.dataset.index))) render();
 }
 
-timeline.addEventListener('pointerup', (event) => finishDrag(event, true));
-timeline.addEventListener('pointercancel', (event) => finishDrag(event, false));
-timeline.addEventListener('lostpointercapture', (event) => finishDrag(event, false));
+timeline.addEventListener('pointerup', event => finishDrag(event, true));
+timeline.addEventListener('pointercancel', event => finishDrag(event, false));
+timeline.addEventListener('lostpointercapture', event => finishDrag(event, false));
 window.addEventListener('resize', () => {
-  if (drag?.insertion)
-    finishDrag(new PointerEvent('pointercancel', { pointerId: drag.pointerId }), false);
+  if (drag?.insertion) finishDrag(new PointerEvent('pointercancel', { pointerId: drag.pointerId }), false);
 });
 
-const delay = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+const delay = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
 
 async function revealSolution(): Promise<void> {
   // Give the player time to see the final check before moving any cards.
@@ -391,13 +332,13 @@ async function revealSolution(): Promise<void> {
     const swap = game.revealNextSwap();
     if (!swap) break;
     render();
-    const pair = [swap.from, swap.to].map((index) => timeline.children[index] as HTMLElement);
-    pair.forEach((tile) => tile.classList.add('reveal-moving'));
+    const pair = [swap.from, swap.to].map(index => timeline.children[index] as HTMLElement);
+    pair.forEach(tile => tile.classList.add('reveal-moving'));
     timeline.classList.add('revealing');
     await animatePositions(before, 650, true);
     timeline.classList.remove('revealing');
     await delay(300);
-    pair.forEach((tile) => tile.classList.remove('reveal-moving'));
+    pair.forEach(tile => tile.classList.remove('reveal-moving'));
   }
 }
 
@@ -448,7 +389,29 @@ checkButton.addEventListener('click', () => {
 
 async function start(): Promise<void> {
   try {
-    game = new TimelineGame(await loadPuzzle(PUZZLE_PATH));
+    const today = localDateKey();
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get('puzzle');
+    const draft = import.meta.env.DEV ? params.get('draft') : null;
+    const dates = await loadArchive(today);
+    const date = selectedDate(dates, today, requested);
+    setupArchive(dates, today, draft === null ? date : null);
+
+    let path: string;
+    if (draft !== null) {
+      if (!isPuzzleDate(draft)) throw new Error('Use a YYYY-MM-DD date for draft puzzles.');
+      path = './drafts/' + draft + '/puzzle.json';
+    } else {
+      if (date === null) {
+        status.textContent = requested === null
+          ? 'No puzzle available for today (' + today + '). Choose a date from Archive.'
+          : 'That puzzle is not available. Choose a date from Archive.';
+        return;
+      }
+      path = './puzzles/' + date + '/puzzle.json';
+    }
+
+    game = new TimelineGame(await loadPuzzle(path));
     gameSection.hidden = false;
     render();
   } catch (error) {

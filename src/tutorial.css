@@ -18,20 +18,43 @@
 #alt-mouse[aria-pressed="true"] { background: #222; color: white; }
 #alt-mouse:disabled { opacity: .4; }
 .title-row { flex-wrap: wrap; }
-.puzzle-select { display: flex; gap: 4px; align-items: center; }
-.puzzle-select button {
-  width: 28px;
-  height: 28px;
-  padding: 0;
+#archive-open {
+  padding: 5px 10px;
   border: 1px solid #aaa;
   border-radius: 5px;
   color: #333;
   background: white;
-  font-size: .9rem;
-  line-height: 1;
+  font-size: .85rem;
 }
-.puzzle-select button:hover { background: #e9e9e9; }
-.puzzle-select button[aria-pressed="true"] { background: #222; color: white; border-color: #222; }
+#archive-open:not(:disabled):hover { background: #e9e9e9; }
+#archive {
+  width: min(360px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  padding: 22px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  color: #222;
+  background: white;
+  box-shadow: 0 16px 60px #0003;
+}
+#archive::backdrop { background: #0007; }
+.archive-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.archive-header h2 { margin: 0; font-size: 1.25rem; }
+#archive-today { margin: 18px 0 10px; }
+#archive-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+#archive a {
+  display: block;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 9px 12px;
+  color: #222;
+  background: #f6f6f6;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+#archive a:hover { background: #e9e9e9; }
+#archive a[aria-current="date"] { border-color: #222; background: #222; color: white; }
+#archive-empty { color: #555; margin-bottom: 0; }
 .tutorial-help,
 .tutorial-close {
   display: grid;
