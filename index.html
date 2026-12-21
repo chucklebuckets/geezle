@@ -6,13 +6,25 @@
     <title>GEEZLE</title>
     <link rel="stylesheet" href="./src/style.css" />
     <link rel="stylesheet" href="./src/tutorial.css" />
+    <link rel="stylesheet" href="./src/feedback.css" />
   </head>
   <body>
     <main>
       <div class="title-row">
         <h1>GEEZLE</h1>
-        <button id="archive-open" type="button" aria-haspopup="dialog" aria-controls="archive" disabled>Archive</button>
+        <button
+          id="archive-open"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="archive"
+          disabled
+        >
+          Archive
+        </button>
         <button id="alt-mouse" type="button" aria-pressed="false" disabled>test alt mouse</button>
+        <button id="feedback-open" type="button" aria-haspopup="dialog" aria-controls="feedback">
+          Feedback
+        </button>
         <button
           id="tutorial-open"
           type="button"
@@ -37,18 +49,57 @@
       </section>
       <section id="result" hidden aria-live="polite">
         <h2 id="result-message"></h2>
+        <button
+          id="feedback-result"
+          type="button"
+          hidden
+          aria-haspopup="dialog"
+          aria-controls="feedback"
+        >
+          Waddya think? Feedback greatly appreciated!
+        </button>
       </section>
     </main>
     <dialog id="archive" aria-labelledby="archive-title">
       <header class="archive-header">
         <h2 id="archive-title">Puzzle archive</h2>
         <form method="dialog">
-          <button type="submit" class="tutorial-close" aria-label="Close archive" autofocus>×</button>
+          <button type="submit" class="tutorial-close" aria-label="Close archive" autofocus>
+            ×
+          </button>
         </form>
       </header>
       <div id="archive-today"></div>
       <ol id="archive-list" aria-label="Previous puzzles"></ol>
       <p id="archive-empty" hidden>No previous puzzles yet.</p>
+    </dialog>
+    <dialog id="feedback" aria-labelledby="feedback-title">
+      <header class="feedback-header">
+        <h2 id="feedback-title">
+          HEY! You're an early playtester! Your opinions are extra super helpful.
+        </h2>
+        <form method="dialog">
+          <button type="submit" class="tutorial-close" aria-label="Close feedback">×</button>
+        </form>
+      </header>
+      <form id="feedback-form" method="post">
+        <label for="feedback-message">What did you think of GEEZLE?</label>
+        <textarea
+          id="feedback-message"
+          name="message"
+          rows="5"
+          required
+          maxlength="4000"
+          placeholder="Was anything fun, frustrating, confusing, or in need of some extra love?"
+          autofocus
+        ></textarea>
+        <p class="feedback-note">
+          These forms are anonymous! No name or email needed, but you are welcome to provide them if
+          you'd like. Your feedback automatically includes the puzzle you're on and game result.
+        </p>
+        <button id="feedback-send" type="submit" disabled>Send feedback</button>
+        <p id="feedback-status" role="status" aria-live="polite"></p>
+      </form>
     </dialog>
     <dialog id="tutorial" aria-labelledby="tutorial-title">
       <header class="tutorial-header">
@@ -157,5 +208,6 @@
     </dialog>
     <script type="module" src="./src/main.ts"></script>
     <script type="module" src="./src/tutorial.ts"></script>
+    <script type="module" src="./src/feedback.ts"></script>
   </body>
 </html>

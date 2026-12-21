@@ -83,7 +83,7 @@ function updateControls(): void {
   altMouseButton.disabled = game.checksUsed > 0 || game.outcome !== 'playing';
   altMouseButton.setAttribute('aria-pressed', String(altMouse));
   status.textContent = altMouse
-    ? 'Put the timeline in chronological order! Drag tiles to them.'
+    ? 'Put the timeline in chronological order! Drag tiles to order them.'
     : game.checksUsed === 0
       ? 'Put the timeline in chronological order! Drag tiles to swap them.'
       : 'Put the timeline in chronological order! Drag tiles or green clumps to swap them. Correct slots are locked in.';
@@ -425,6 +425,15 @@ async function revealYears(): Promise<void> {
 async function revealEndGame(outcome: 'won' | 'lost'): Promise<void> {
   if (outcome === 'lost') await revealSolution();
   await revealYears();
+
+  // Wait for the year overlays to finish fading in before showing feedback.
+  const yearAnimations = Array.from(timeline.querySelectorAll('.year-overlay')).flatMap((overlay) =>
+    overlay.getAnimations(),
+  );
+  await Promise.all(yearAnimations.map((animation) => animation.finished.catch(() => undefined)));
+
+  const feedbackButton = document.querySelector<HTMLButtonElement>('#feedback-result');
+  if (feedbackButton) feedbackButton.hidden = false;
 }
 
 checkButton.addEventListener('click', () => {

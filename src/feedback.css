@@ -1,0 +1,58 @@
+#feedback-open {
+  padding: 6px 10px;
+  font-size: .8rem;
+  border: 1px solid #aaa;
+  background: white;
+  color: #333;
+  white-space: nowrap;
+}
+#feedback-open:hover { background: #e9e9e9; }
+#feedback-result {
+  margin-top: 4px;
+  padding: 12px 24px;
+  font-size: 1rem;
+}
+#feedback-result:hover, #feedback-send:not(:disabled):hover { background: #444; }
+#feedback {
+  width: min(520px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: white;
+  color: #222;
+  box-shadow: 0 16px 60px #0003;
+}
+#feedback::backdrop { background: #0007; }
+.feedback-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.feedback-header h2 { margin: 0; font-size: 1.3rem; }
+#feedback-form { display: grid; gap: 10px; }
+#feedback-form label { font-weight: 600; }
+#feedback-message {
+  width: 100%;
+  min-height: 132px;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid #aaa;
+  border-radius: 6px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+}
+#feedback-message:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
+.feedback-note { margin: 0 0 4px; color: #555; font-size: .8rem; }
+#feedback-send { width: 100%; }
+#feedback-status { margin: 0; font-size: .9rem; color: #555; }
+#feedback-status:empty { display: none; }
+#feedback-status[data-kind="error"] { color: #b52929; }
+#feedback-status[data-kind="success"] { color: #238447; font-weight: 600; }
+@media (max-width: 420px) {
+  #feedback { padding: 18px; }
+}
