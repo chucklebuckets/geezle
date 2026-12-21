@@ -12,18 +12,55 @@
       <div class="title-row">
         <h1>GEEZLE</h1>
         <form class="puzzle-select" method="get" aria-label="Sample puzzles">
-          <button type="submit" name="puzzle" value="1" aria-label="Sample puzzle 1" aria-pressed="false">1</button>
-          <button type="submit" name="puzzle" value="2" aria-label="Sample puzzle 2" aria-pressed="false">2</button>
-          <button type="submit" name="puzzle" value="3" aria-label="Sample puzzle 3" aria-pressed="false">3</button>
+          <button
+            type="submit"
+            name="puzzle"
+            value="1"
+            aria-label="Sample puzzle 1"
+            aria-pressed="false"
+          >
+            1
+          </button>
+          <button
+            type="submit"
+            name="puzzle"
+            value="2"
+            aria-label="Sample puzzle 2"
+            aria-pressed="false"
+          >
+            2
+          </button>
+          <button
+            type="submit"
+            name="puzzle"
+            value="3"
+            aria-label="Sample puzzle 3"
+            aria-pressed="false"
+          >
+            3
+          </button>
         </form>
-        <button id="tutorial-open" type="button" class="tutorial-help" aria-label="How to play" aria-haspopup="dialog" aria-controls="tutorial">?</button>
+        <button id="alt-mouse" type="button" aria-pressed="false" disabled>test alt mouse</button>
+        <button
+          id="tutorial-open"
+          type="button"
+          class="tutorial-help"
+          aria-label="How to play"
+          aria-haspopup="dialog"
+          aria-controls="tutorial"
+        >
+          ?
+        </button>
       </div>
       <p id="status" role="status">Loading puzz…</p>
       <section id="game" hidden>
         <ol id="timeline" aria-label="Timeline, oldest to newest"></ol>
         <footer>
           <span id="checks"></span>
-          <button id="check" type="button">Check</button>
+          <div class="check-actions">
+            <button id="last-check" type="button" disabled>hover to view last check</button>
+            <button id="check" type="button">Check</button>
+          </div>
         </footer>
       </section>
       <section id="result" hidden aria-live="polite">
@@ -32,17 +69,25 @@
     </main>
     <dialog id="tutorial" aria-labelledby="tutorial-title">
       <header class="tutorial-header">
-        <h2 id="tutorial-title">The timeline is scrambled; put it in chronological order!</h2>
+        <h2 id="tutorial-title">The timeline is scrambled; put it back in chronological order!</h2>
         <form method="dialog">
-          <button type="submit" class="tutorial-close" aria-label="Close tutorial" autofocus>×</button>
+          <button type="submit" class="tutorial-close" aria-label="Close tutorial" autofocus>
+            ×
+          </button>
         </form>
       </header>
       <p class="tutorial-goal"></p>
       <div class="tutorial-grid">
         <section class="tutorial-example">
           <h3>Drag to swap</h3>
-          <div class="demo-track demo-swap" role="img" aria-label="Dragging 1940 onto 1920 swaps the two cards">
-            <div class="tile demo-card demo-swap-left">1940</div>
+          <div
+            class="demo-track demo-swap"
+            role="img"
+            aria-label="Dragging 1940 onto 1920 swaps the two cards"
+          >
+            <div class="tile demo-card demo-swap-left">
+              1940<span class="demo-cursor" aria-hidden="true"></span>
+            </div>
             <div class="tile demo-card demo-swap-right">1920</div>
           </div>
           <div class="demo-track demo-static-result" aria-hidden="true">
@@ -53,26 +98,32 @@
 
         <section class="tutorial-example">
           <h3>Underlines = exact position</h3>
-          <div class="demo-track">
+          <div class="demo-track demo-underlines">
             <div class="demo-labeled">
-              <div class="tile demo-card correct">1900</div>
+              <div class="tile demo-card correct demo-locked">1900</div>
+              <span>Correct · locked</span>
             </div>
             <div class="demo-labeled">
-              <div class="tile demo-card incorrect">1940</div>
+              <div class="tile demo-card incorrect demo-unlocked">1940</div>
+              <span>Wrong slot · movable</span>
             </div>
+            <span class="demo-cursor demo-underline-cursor" aria-hidden="true">
+              <span class="cursor-arrow"></span>
+              <span class="cursor-blocked"></span>
+            </span>
           </div>
         </section>
 
         <section class="tutorial-example tutorial-relative">
           <h3>Circles = relative order</h3>
-          <p class="demo-solution">If these are your cards: <strong>1900 · 1920 · 1940</strong></p>
+          <p class="demo-solution">Correct timeline: <strong>1900 → 1920 → 1940</strong></p>
           <div class="demo-pair-row">
             <div class="demo-pair">
               <div class="tile demo-card">1900</div>
               <span class="demo-dot demo-green"></span>
               <div class="tile demo-card">1920</div>
             </div>
-            <span>Direct neighbors!</span>
+            <span><strong>Direct neighbors!</strong> Consecutive in the solution.</span>
           </div>
           <div class="demo-pair-row">
             <div class="demo-pair">
@@ -80,7 +131,7 @@
               <span class="demo-dot demo-orange"></span>
               <div class="tile demo-card">1940</div>
             </div>
-            <span>In order, not neighbors</span>
+            <span><strong>In order, not consecutive.</strong> 1920 belongs between them.</span>
           </div>
           <div class="demo-pair-row">
             <div class="demo-pair">
@@ -88,15 +139,21 @@
               <span class="demo-dot demo-red"></span>
               <div class="tile demo-card">1920</div>
             </div>
-            <span>Backwards</span>
+            <span><strong>Not in order.</strong> 1920 comes before 1940.</span>
           </div>
         </section>
 
         <section class="tutorial-example">
           <h3>Green clumps move together</h3>
-          <div class="demo-track demo-group-swap" role="img" aria-label="The linked cards 1920 and 1940 move together around 1900">
+          <div
+            class="demo-track demo-group-swap"
+            role="img"
+            aria-label="The linked cards 1920 and 1940 move together around 1900"
+          >
             <div class="demo-linked-group demo-moving-group">
-              <div class="tile demo-card incorrect">1920</div>
+              <div class="tile demo-card incorrect">
+                1920<span class="demo-cursor" aria-hidden="true"></span>
+              </div>
               <span class="demo-dot demo-green"></span>
               <div class="tile demo-card incorrect">1940</div>
             </div>

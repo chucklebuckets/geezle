@@ -1,6 +1,20 @@
+/** A single year or an inclusive [first year, last year] range. */
+export type PuzzleYear = number | readonly [number, number];
+
+export function yearBounds(year: PuzzleYear): readonly [number, number] {
+  return typeof year === 'number' ? [year, year] : year;
+}
+
+export function isPuzzleYear(value: unknown): value is PuzzleYear {
+  if (typeof value === 'number') return Number.isInteger(value);
+  return Array.isArray(value) && value.length === 2 &&
+    typeof value[0] === 'number' && Number.isInteger(value[0]) &&
+    typeof value[1] === 'number' && Number.isInteger(value[1]) && value[0] <= value[1];
+}
+
 export interface PuzzleItem {
   id: string;
-  year: number;
+  year: PuzzleYear;
   img: string;
   label: string;
   funFact?: string;
@@ -21,7 +35,7 @@ export async function loadPuzzle(path: string): Promise<PuzzleItem[]> {
   const ids = new Set<string>();
   return data.map((item: unknown) => {
     if (!isPuzzleItem(item) || ids.has(item.id)) {
-      throw new Error('Puzzle items must have unique IDs, numerical years, labels, and image paths.');
+      throw new Error('Puzzle items must have unique IDs, integer years or ordered [start, end] ranges, labels, and image paths.');
     }
     ids.add(item.id);
     return { ...item, img: new URL(item.img, url).href };
@@ -33,7 +47,7 @@ function isPuzzleItem(item: unknown): item is PuzzleItem {
   const value = item as Record<string, unknown>;
   return (
     typeof value.id === 'string' && value.id.length > 0 &&
-    typeof value.year === 'number' && Number.isInteger(value.year) &&
+    isPuzzleYear(value.year) &&
     typeof value.img === 'string' && value.img.length > 0 &&
     typeof value.label === 'string' && value.label.length > 0 &&
     (value.funFact === undefined || typeof value.funFact === 'string') &&

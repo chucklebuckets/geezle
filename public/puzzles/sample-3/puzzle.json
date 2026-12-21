@@ -9,7 +9,7 @@
   },
   {
     "id": "gros-michel-to-cavendish",
-    "year": 1965,
+    "year": [1950, 1965],
     "img": "images/gros-michel-to-cavendish.webp",
     "label": "Commercial transition from Gros Michel to Cavendish banana",
     "funFact": "",
@@ -76,7 +76,7 @@
     "year": 1924,
     "img": "images/dum-dum-butterscotch-introduce.webp",
     "label": "Dum-Dum launches Butterscotch flavor",
-    "funFact": "",
+    "funFact": "force commit",
     "category": ""
   }
 ]

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "toys-r-us-liquidation",
+    "year": 2018,
+    "img": "images/toys-r-us-liquidation.webp",
+    "label": "Toys-R-Us announces liquidation",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "harry-potter-and-the-chamber-of-secrets-us-release",
+    "year": 1999,
+    "img": "images/harry-potter-and-the-chamber-of-secrets-us-release.webp",
+    "label": "Harry Potter and the Chamber of Secrets releases in the US",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "first-comic-con-held",
+    "year": 1964,
+    "img": "images/first-comic-con-held.webp",
+    "label": "First Comic-Con held (New York Comicon)",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "fight-club-book-release",
+    "year": 1996,
+    "img": "images/fight-club-book-release.webp",
+    "label": "Fight Club (novel) by Chuck Palahniuk releases",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "airpods-pro-release",
+    "year": 2019,
+    "img": "images/airpods-pro-release.webp",
+    "label": "Apple releases AirPods Pro",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "penicillin-discovery",
+    "year": 1928,
+    "img": "images/penicillin-discovery.webp",
+    "label": "Penicillin discovered by Alexander Fleming",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "vaseline-patent",
+    "year": 1872,
+    "img": "images/vaseline-patent.webp",
+    "label": "Vaseline patented by Robert Augustus Chesebrough",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "all-quiet-on-the-western-front-release",
+    "year": 1930,
+    "img": "images/all-quiet-on-the-western-front-release.webp",
+    "label": "All Quiet on the Western Front (film, original) releases",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "merriam-webster-establish",
+    "year": 1831,
+    "img": "images/merriam-webster-establish.webp",
+    "label": "G. & C. Merriam Co. (now Merriam-Webster) founds",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "gunther-holtorf-begin-expedition",
+    "year": 1988,
+    "img": "images/gunther-holtorf-begin-expedition.webp",
+    "label": "Gunther Holtorf begins world expedition",
+    "funFact": "",
+    "category": ""
+  }
+]

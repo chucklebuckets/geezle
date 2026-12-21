@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TimelineGame, shuffle } from '../src/game.ts';
-import type { PuzzleItem } from '../src/puzzle.ts';
+import { isPuzzleYear, yearBounds, type PuzzleItem, type PuzzleYear } from '../src/puzzle.ts';
 
-const item = (year: number, id = String(year)): PuzzleItem => ({ id, year, img: 'images/test.webp', label: id });
+const item = (year: PuzzleYear, id = String(year)): PuzzleItem => ({ id, year, img: 'images/test.webp', label: id });
 const makeGame = (...years: number[]) => new TimelineGame(years.map(year => item(year)), () => 0.999);
 const years = (game: TimelineGame) => game.slots.map(slot => slot.item.year);
 const feedback = (game: TimelineGame) => game.slots.map(slot => slot.feedback);
@@ -301,4 +301,120 @@ test('short shifts cannot enter a locked slot', () => {
   assert.deepEqual(g.swapTargetIndices(0, 1), []);
   assert.equal(g.move(0, 1), false);
   assert.deepEqual(years(g), [4, 5, 3, 1, 2]);
+});
+
+test('last check snapshot preserves order and both grading layers after a swap', () => {
+  const g = makeGame(4, 2, 1, 3, 5);
+  assert.equal(g.lastCheck, null);
+  g.check();
+  const snapshot = g.lastCheck!;
+  const checkedYears = snapshot.slots.map(slot => slot.item.year);
+  const checkedFeedback = snapshot.slots.map(slot => slot.feedback);
+  const checkedPairs = [...snapshot.relativeFeedback];
+  assert.equal(g.move(0, 2), true);
+  assert.deepEqual(years(g), [1, 2, 4, 3, 5]);
+  assert.notDeepEqual(g.relativeFeedback, checkedPairs);
+  assert.deepEqual(g.lastCheck!.slots.map(slot => slot.item.year), checkedYears);
+  assert.deepEqual(g.lastCheck!.slots.map(slot => slot.feedback), checkedFeedback);
+  assert.deepEqual(g.lastCheck!.relativeFeedback, checkedPairs);
+  assert.equal(g.checksRemaining, 2);
+  g.check();
+  assert.deepEqual(g.lastCheck!.slots.map(slot => slot.item.year), years(g));
+  assert.deepEqual(g.lastCheck!.relativeFeedback, g.relativeFeedback);
+});
+
+test('last check snapshot remains unchanged during the loss solution reveal', () => {
+  const g = makeGame(3, 2, 1);
+  g.check();
+  g.check();
+  g.check();
+  assert.equal(g.revealNextSwap() !== null, true);
+  assert.deepEqual(years(g), [1, 2, 3]);
+  assert.deepEqual(g.lastCheck!.slots.map(slot => slot.item.year), [3, 2, 1]);
+});
+
+test('alternate insertion preview does not change game state and commit shifts cards', () => {
+  const g = makeGame(4, 2, 1, 3, 5);
+  assert.deepEqual(g.insertionOrder(0, 2), [1, 2, 0, 3, 4]);
+  assert.deepEqual(years(g), [4, 2, 1, 3, 5]);
+  assert.equal(g.insert(0, 2), true);
+  assert.deepEqual(years(g), [2, 1, 4, 3, 5]);
+  assert.equal(g.insert(3, 1), true);
+  assert.deepEqual(years(g), [2, 3, 1, 4, 5]);
+  assert.equal(g.checksRemaining, 3);
+  assert.equal(g.insert(0, 0), false);
+  assert.equal(g.insert(0, -1), false);
+});
+
+test('insertion is permanently disabled by the first check; ordinary swaps remain available', () => {
+  const g = makeGame(4, 2, 1, 3, 5);
+  g.check();
+  assert.equal(g.insertionOrder(0, 2), null);
+  assert.equal(g.insert(0, 2), false);
+  assert.deepEqual(years(g), [4, 2, 1, 3, 5]);
+  assert.equal(g.move(0, 2), true);
+});
+
+test('puzzle years support integer dates and inclusive ordered ranges', () => {
+  for (const valid of [1920, [1900, 1930], [1920, 1920], [-100, -50]]) {
+    assert.equal(isPuzzleYear(valid), true);
+  }
+  for (const invalid of [[1930, 1900], [1900], [1900, 1920, 1930], [1900, 1920.5], ['1900', 1920], '1920', null]) {
+    assert.equal(isPuzzleYear(invalid), false);
+  }
+  assert.deepEqual(yearBounds(1920), [1920, 1920]);
+  assert.deepEqual(yearBounds([1900, 1930]), [1900, 1930]);
+});
+
+test('a point inside an inclusive range is correct in either order', () => {
+  for (const dates of [[item(1920), item([1900, 1930])], [item([1900, 1930]), item(1920)]]) {
+    const g = new TimelineGame([item(1800), ...dates, item(2000)], () => .999);
+    assert.equal(g.check(), 'won');
+    assert.deepEqual(g.relativeFeedback, ['adjacent', 'adjacent', 'adjacent']);
+    assert.deepEqual(feedback(g), Array(4).fill('correct'));
+  }
+});
+
+test('ranges sharing an endpoint or overlapping another range can appear in either order', () => {
+  const a = item([1900, 1920]);
+  const b = item([1920, 1940]);
+  for (const dates of [[a, b], [b, a]]) {
+    const g = new TimelineGame(dates, () => .999);
+    assert.equal(g.check(), 'won');
+  }
+});
+
+test('disjoint ranges must be in order', () => {
+  const g = new TimelineGame([item([1940, 1950]), item([1900, 1920])], () => .999);
+  assert.equal(g.check(), 'playing');
+  assert.deepEqual(g.relativeFeedback, ['reversed']);
+  assert.deepEqual(feedback(g), ['incorrect', 'incorrect']);
+  assert.equal(g.move(0, 1), true);
+  assert.equal(g.check(), 'won');
+});
+
+test('overlap is not transitive: chained overlapping neighbors cannot hide a reversed disjoint pair', () => {
+  const a = item([1900, 1910], 'a');
+  const b = item([1905, 1925], 'b');
+  const c = item([1920, 1930], 'c');
+  const g = new TimelineGame([c, b, a], () => .999);
+  assert.equal(g.check(), 'playing');
+  assert.deepEqual(feedback(g), ['incorrect', 'correct', 'incorrect']);
+  assert.equal(g.move(0, 2), true);
+  assert.equal(g.check(), 'won');
+  assert.deepEqual(g.slots.map(slot => slot.item.id), ['a', 'b', 'c']);
+});
+
+test('range loss reveal reaches a consistent solution without moving locked slots', () => {
+  const g = new TimelineGame([item(2000), item([1900, 1930]), item(1920), item(1800)], () => .999);
+  g.check();
+  const locked = g.slots.flatMap((slot, i) => slot.feedback === 'correct' ? [[i, slot.item.id] as const] : []);
+  assert.deepEqual(locked, [[1, '1900,1930'], [2, '1920']]);
+  g.check();
+  assert.equal(g.check(), 'lost');
+  while (g.revealNextSwap()) {}
+  assert.deepEqual(g.slots.map(slot => slot.item.id), ['1800', '1900,1930', '1920', '2000']);
+  assert.deepEqual(feedback(g), Array(4).fill('correct'));
+  assert.deepEqual(g.relativeFeedback, Array(3).fill('adjacent'));
+  for (const [i, id] of locked) assert.equal(g.slots[i].item.id, id);
 });

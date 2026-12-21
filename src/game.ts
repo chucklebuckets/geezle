@@ -1,4 +1,5 @@
-import type { PuzzleItem } from './puzzle.ts';
+import { yearBounds, type PuzzleItem } from './puzzle.ts';
+import { chooseRangeSolution } from './range-order.ts';
 
 export type Feedback = 'unchecked' | 'correct' | 'incorrect';
 export type RelativeFeedback = 'unchecked' | 'adjacent' | 'ordered' | 'reversed';
@@ -7,6 +8,12 @@ export type Outcome = 'playing' | 'won' | 'lost';
 export interface Slot {
   item: PuzzleItem;
   feedback: Feedback;
+}
+
+/** A read-only picture of the board and its feedback at a check. */
+export interface CheckSnapshot {
+  slots: readonly Readonly<Slot>[];
+  relativeFeedback: readonly RelativeFeedback[];
 }
 
 export const MAX_CHECKS = 3;
@@ -24,20 +31,25 @@ export function shuffle<T>(items: readonly T[], random = Math.random): T[] {
 /** Pure game rules. No DOM, styling, or asset loading. */
 export class TimelineGame {
   private readonly solution: number[];
+  private readonly hasRanges: boolean;
+  private rangeSolution: PuzzleItem[] | null = null;
   private board: Slot[];
   private pairs: RelativeFeedback[];
   private used = 0;
+  private checkedBoard: CheckSnapshot | null = null;
   private result: Outcome = 'playing';
 
   constructor(items: readonly PuzzleItem[], random = Math.random) {
     if (!items.length) throw new Error('A puzzle cannot be empty.');
-    this.solution = items.map(item => item.year).sort((a, b) => a - b);
+    this.hasRanges = items.some(item => typeof item.year !== 'number');
+    this.solution = items.map(item => yearBounds(item.year)[0]).sort((a, b) => a - b);
     this.board = shuffle(items, random).map(item => ({ item, feedback: 'unchecked' }));
     this.pairs = Array(this.board.length - 1).fill('unchecked');
   }
 
   get slots(): readonly Readonly<Slot>[] { return this.board; }
   get relativeFeedback(): readonly RelativeFeedback[] { return this.pairs; }
+  get lastCheck(): CheckSnapshot | null { return this.checkedBoard; }
   get checksUsed(): number { return this.used; }
   get checksRemaining(): number { return MAX_CHECKS - this.used; }
   get outcome(): Outcome { return this.result; }
@@ -155,7 +167,39 @@ export class TimelineGame {
     return true;
   }
 
+  /** Temporary alternative mouse mode: insertion is legal only pre-check. */
+  insertionOrder(from: number, to: number): number[] | null {
+    if (this.used !== 0 || from === to || !this.canMove(from) || !this.canMove(to)) return null;
+    const order = Array.from({ length: this.board.length }, (_, i) => i);
+    const [moved] = order.splice(from, 1);
+    order.splice(to, 0, moved);
+    return order;
+  }
+
+  insert(from: number, to: number): boolean {
+    const order = this.insertionOrder(from, to);
+    if (!order) return false;
+    this.board = order.map(index => this.board[index]);
+    return true;
+  }
+
+  private matchesSolution(item: PuzzleItem, index: number): boolean {
+    return this.rangeSolution
+      ? item.id === this.rangeSolution[index].id
+      : item.year === this.solution[index];
+  }
+
   private gradePairs(): void {
+    if (this.rangeSolution) {
+      const ranks = new Map(this.rangeSolution.map((item, index) => [item.id, index]));
+      this.pairs = this.board.slice(0, -1).map((slot, index) => {
+        const next = this.board[index + 1];
+        if (yearBounds(slot.item.year)[0] > yearBounds(next.item.year)[1]) return 'reversed';
+        return ranks.get(next.item.id)! === ranks.get(slot.item.id)! + 1 ? 'adjacent' : 'ordered';
+      });
+      return;
+    }
+
     // Resolve equal years into an interchangeable matching solution, giving
     // already-correct absolute slots priority so a green group cannot be
     // accidentally anchored by only one correct tile.
@@ -175,11 +219,11 @@ export class TimelineGame {
       available.set(year, list);
     });
     this.board.forEach((slot, index) => {
-      if (!ranks.has(index)) ranks.set(index, available.get(slot.item.year)!.shift()!);
+      if (!ranks.has(index)) ranks.set(index, available.get(yearBounds(slot.item.year)[0])!.shift()!);
     });
     this.pairs = this.board.slice(0, -1).map((slot, index) => {
       const next = this.board[index + 1];
-      if (slot.item.year > next.item.year) return 'reversed';
+      if (yearBounds(slot.item.year)[0] > yearBounds(next.item.year)[1]) return 'reversed';
       return ranks.get(index + 1)! === ranks.get(index)! + 1 ? 'adjacent' : 'ordered';
     });
   }
@@ -191,10 +235,10 @@ export class TimelineGame {
    */
   revealNextSwap(): { from: number; to: number } | null {
     if (this.result !== 'lost') return null;
-    const to = this.board.findIndex((slot, index) => slot.item.year !== this.solution[index]);
+    const to = this.board.findIndex((slot, index) => !this.matchesSolution(slot.item, index));
     if (to === -1) return null;
     const from = this.board.findIndex((slot, index) =>
-      index > to && slot.item.year === this.solution[to] && slot.item.year !== this.solution[index],
+      index > to && this.matchesSolution(slot.item, to) && !this.matchesSolution(slot.item, index),
     );
     // The remaining items are a permutation of the remaining required years.
     if (from === -1) throw new Error('Could not find the next solution item.');
@@ -204,7 +248,7 @@ export class TimelineGame {
     this.board[to] = { item: first, feedback: 'correct' };
     this.board[from] = {
       item: second,
-      feedback: second.year === this.solution[from] ? 'correct' : 'incorrect',
+      feedback: this.matchesSolution(second, from) ? 'correct' : 'incorrect',
     };
     this.gradePairs();
     return { from, to };
@@ -212,13 +256,18 @@ export class TimelineGame {
 
   check(): Outcome {
     if (this.result !== 'playing') return this.result;
+    if (this.hasRanges) this.rangeSolution = chooseRangeSolution(this.board);
     this.used++;
     this.board = this.board.map((slot, index) => ({
       item: slot.item,
-      feedback: slot.item.year === this.solution[index] ? 'correct' : 'incorrect',
+      feedback: this.matchesSolution(slot.item, index) ? 'correct' : 'incorrect',
     }));
 
     this.gradePairs();
+    this.checkedBoard = {
+      slots: this.board.map(slot => ({ ...slot })),
+      relativeFeedback: [...this.pairs],
+    };
 
     if (this.board.every(slot => slot.feedback === 'correct')) {
       this.result = 'won';
