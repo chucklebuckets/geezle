@@ -1,0 +1,82 @@
+[
+  {
+    "id": "usain-bolt-record",
+    "year": 2009,
+    "img": "images/usain-bolt-record.webp",
+    "label": "Usain Bolt sets 100 meter dash world record",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "broadcom-corporation-found",
+    "year": 1991,
+    "img": "images/broadcom-corporation-found.webp",
+    "label": "Broadcom Corporation founded",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "roanoke-colony-disappearance",
+    "year": 1590,
+    "img": "images/roanoke-colony-disappearance.webp",
+    "label": "Roanoke Colony goes missing",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "beethoven-born",
+    "year": 1770,
+    "img": "images/beethoven-born.webp",
+    "label": "Ludwig van Beethoven born",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "poptarts-smores-release",
+    "year": 1992,
+    "img": "images/poptarts-smores-release.webp",
+    "label": "Pop-Tarts debuts Frosted S'mores flavor",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "doritos-3d-og-run",
+    "year": [1998, 2004],
+    "img": "images/doritos-3d-og-run.webp",
+    "label": "Doritos 3D original run",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "rosenborg-castle-complete",
+    "year": 1633,
+    "img": "images/rosenborg-castle-complete.webp",
+    "label": "Rosenborg Castle finishes construction",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "tmnt-movie-release",
+    "year": 1990,
+    "img": "images/tmnt-movie-release.webp",
+    "label": "Teenage Mutant Ninja Turtles (film, original) releases",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "gorillaz-plastic-beach-release",
+    "year": 2010,
+    "img": "images/gorillaz-plastic-beach-release.webp",
+    "label": "Gorillaz releases Plastic Beach",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "gen-z-end",
+    "year": 2012,
+    "img": "images/gen-z-end.webp",
+    "label": "Generation Z ends",
+    "funFact": "",
+    "category": ""
+  }
+]
