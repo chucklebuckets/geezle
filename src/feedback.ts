@@ -27,7 +27,7 @@ document
 
 function puzzleContext(): { puzzle: string; outcome: string } {
   const params = new URLSearchParams(window.location.search);
-  const date = params.get('draft') ?? params.get('puzzle');
+  const date = params.get('puzzle');
   return {
     puzzle: isPuzzleDate(date) ? date : localDateKey(),
     outcome: game.hidden

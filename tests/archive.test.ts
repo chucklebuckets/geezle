@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { localDateKey, isPuzzleDate, releasedDates, selectedDate } from '../src/archive.ts';
+import { localDateKey, isPuzzleDate, puzzleDates, releasedDates, selectedDate } from '../src/archive.ts';
 import { discoverPuzzleDates, puzzleManifest } from '../scripts/puzzle-manifest.mjs';
 
 test('use local calendar date, including midnight and a year boundary', () => {
@@ -17,20 +17,24 @@ test('validate actual calendar dates, not sample names or traversal', () => {
   }
 });
 
-test('released archive is sorted, unique, and excludes future dates', () => {
+test('full manifest is sorted and unique, and the archive excludes future dates', () => {
+  assert.deepEqual(puzzleDates(['2026-12-23', '2026-12-19', '2026-12-23']), ['2026-12-23', '2026-12-19']);
   assert.deepEqual(releasedDates(['2026-12-22', '2026-12-19', '2026-12-21', '2026-12-19'], '2026-12-21'), ['2026-12-21', '2026-12-19']);
   assert.throws(() => releasedDates(['invalid'], '2026-12-21'), /Invalid puzzle archive/);
 });
 
-test('select today or a released requested date; no fallback on missing days', () => {
-  const dates = ['2026-12-21', '2026-12-19'];
+test('select today or any explicitly requested date, including future dates', () => {
+  const dates = ['2026-12-23', '2026-12-21', '2026-12-19'];
   assert.equal(selectedDate(dates, '2026-12-21', null), '2026-12-21');
   assert.equal(selectedDate(dates, '2026-12-21', '2026-12-19'), '2026-12-19');
   assert.equal(selectedDate(dates, '2026-12-22', null), null);
   assert.equal(selectedDate(dates, '2026-12-21', '2026-12-22'), null);
+  assert.equal(selectedDate(dates, '2026-12-21', '2026-12-23'), '2026-12-23');
+  assert.equal(selectedDate(dates, '2026-12-21', '../foo'), null);
+  assert.deepEqual(releasedDates(dates, '2026-12-21'), ['2026-12-21', '2026-12-19']);
 });
 
-test('manifest discovers published puzzle folders and excludes local drafts', () => {
+test('manifest discovers dated puzzle folders, including future dates', () => {
   const root = mkdtempSync(join(process.cwd(), '.archive-test-'));
   try {
     const publicDir = join(root, 'public');
@@ -43,7 +47,7 @@ test('manifest discovers published puzzle folders and excludes local drafts', ()
     fixture(join(publicDir, 'puzzles', '2026-12-20'), false);
     fixture(join(publicDir, 'puzzles', '2026-02-30'));
     fixture(join(publicDir, 'puzzles', 'sample-1'));
-    fixture(join(root, 'drafts', '2026-12-22'));
+    fixture(join(root, 'other', '2026-12-22'));
     assert.deepEqual(discoverPuzzleDates(publicDir), ['2026-12-19', '2026-12-21']);
     const plugin = puzzleManifest();
     plugin.configResolved({ root, publicDir, base: './' });

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "fa-burden-of-dreams",
+    "year": 2016,
+    "img": "images/fa-burden-of-dreams.webp",
+    "label": "Nalle Hukkataival makes first ascent of Burden of Dreams",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "us-lawn-dart-ban",
+    "year": 1988,
+    "img": "images/us-lawn-dart-ban.webp",
+    "label": "U.S. bans lawn darts",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "air-bud-spikes-back",
+    "year": 2003,
+    "img": "images/air-bud-spikes-back.webp",
+    "label": "Air Bud: Spikes Back releases",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "boc-inferno-release",
+    "year": 2026,
+    "img": "images/boc-inferno-release.webp",
+    "label": "Boards of Canada releases Inferno",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "apple-jack-green-introduce",
+    "year": 1965,
+    "img": "images/apple-jack-green-introduce.webp",
+    "label": "Kellogg's adds green O's to Apple Jacks",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "breaking-bad-walt-bday",
+    "year": 2010,
+    "img": "images/breaking-bad-walt-bday.webp",
+    "label": "Canonical year of Walter White's 52nd birthday in Breaking Bad (TV show)",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "ain-dubai-construction",
+    "year": 2021,
+    "img": "images/ain-dubai-construction.webp",
+    "label": "Ain Dubai finishes construction",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "apple-release-siri",
+    "year": 2011,
+    "img": "images/apple-release-siri.webp",
+    "label": "Apple debuts integrated Siri",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "3doodler-release",
+    "year": 2013,
+    "img": "images/3doodler-release.webp",
+    "label": "3Doodler launches",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "apollo-11-land",
+    "year": 1969,
+    "img": "images/apollo-11-land.webp",
+    "label": "Apollo 11 moon landing",
+    "funFact": "",
+    "category": ""
+  }
+]

@@ -12,27 +12,30 @@ export function isPuzzleDate(value: unknown): value is string {
   return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
 }
 
-export function releasedDates(manifest: unknown, today: string): string[] {
+export function puzzleDates(manifest: unknown): string[] {
   if (!Array.isArray(manifest) || !manifest.every(isPuzzleDate)) {
     throw new Error('Invalid puzzle archive.');
   }
-  return [...new Set(manifest.filter(date => date <= today))].sort().reverse();
+  return [...new Set(manifest)].sort().reverse();
+}
+
+export function releasedDates(manifest: unknown, today: string): string[] {
+  return puzzleDates(manifest).filter(date => date <= today);
 }
 
 export function selectedDate(dates: string[], today: string, requested: string | null): string | null {
   const date = requested ?? today;
-  return dates.includes(date) ? date : null;
+  return isPuzzleDate(date) && dates.includes(date) ? date : null;
 }
 
-export async function loadArchive(today: string): Promise<string[]> {
+export async function loadPuzzleDates(): Promise<string[]> {
   const response = await fetch(new URL('./puzzles/index.json', document.baseURI), { cache: 'no-cache' });
   if (!response.ok) throw new Error('Could not load puzzle archive (' + response.status + ').');
-  return releasedDates(await response.json(), today);
+  return puzzleDates(await response.json());
 }
 
 function puzzleLink(date: string | null): string {
   const url = new URL(window.location.href);
-  url.searchParams.delete('draft');
   url.searchParams.delete('puzzle');
   if (date !== null) url.searchParams.set('puzzle', date);
   return url.href;

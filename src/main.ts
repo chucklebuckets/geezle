@@ -1,7 +1,7 @@
 import { TimelineGame, type RelativeFeedback, type CheckSnapshot } from './game.ts';
 import { loadPuzzle } from './puzzle.ts';
 
-import { isPuzzleDate, loadArchive, localDateKey, selectedDate, setupArchive } from './archive.ts';
+import { loadPuzzleDates, localDateKey, releasedDates, selectedDate, setupArchive } from './archive.ts';
 
 const timeline = document.querySelector<HTMLOListElement>('#timeline')!;
 const gameSection = document.querySelector<HTMLElement>('#game')!;
@@ -448,25 +448,18 @@ async function start(): Promise<void> {
     const today = localDateKey();
     const params = new URLSearchParams(window.location.search);
     const requested = params.get('puzzle');
-    const draft = import.meta.env.DEV ? params.get('draft') : null;
-    const dates = await loadArchive(today);
+    const dates = await loadPuzzleDates();
     const date = selectedDate(dates, today, requested);
-    setupArchive(dates, today, draft === null ? date : null);
+    setupArchive(releasedDates(dates, today), today, date);
 
-    let path: string;
-    if (draft !== null) {
-      if (!isPuzzleDate(draft)) throw new Error('Use a YYYY-MM-DD date for draft puzzles.');
-      path = './drafts/' + draft + '/puzzle.json';
-    } else {
-      if (date === null) {
-        status.textContent =
-          requested === null
-            ? 'No puzzle available for today (' + today + '). Choose a date from Archive.'
-            : 'That puzzle is not available. Choose a date from Archive.';
-        return;
-      }
-      path = './puzzles/' + date + '/puzzle.json';
+    if (date === null) {
+      status.textContent =
+        requested === null
+          ? 'No puzzle available for today (' + today + '). Choose a date from Archive.'
+          : 'That puzzle is not available. Choose a date from Archive.';
+      return;
     }
+    const path = './puzzles/' + date + '/puzzle.json';
 
     game = new TimelineGame(await loadPuzzle(path));
     gameSection.hidden = false;
