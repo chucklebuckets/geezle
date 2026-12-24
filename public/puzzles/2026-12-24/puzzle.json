@@ -1,0 +1,98 @@
+[
+  {
+    "id": "hermeto-pascoal-born",
+    "year": 1936,
+    "img": "images/hermeto-pascoal-born.webp",
+    "label": "Hermeto Pascoal is born",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "big-rock-candy-mountain-release",
+    "year": 1928,
+    "img": "images/big-rock-candy-mountain-release.webp",
+    "label": "Harry \"Haywire Mac\" McClintock releases The Big Rock Candy Mountain",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "smarties-invent",
+    "year": 1949,
+    "img": "images/smarties-invent.webp",
+    "label": "Smarties invented",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "how-the-other-half-lives-release",
+    "year": 1890,
+    "img": "images/how-the-other-half-lives-release.webp",
+    "label": "How the Other Half Lives by Jacob Riis releases",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "nintendo-found",
+    "year": 1889,
+    "img": "images/nintendo-found.webp",
+    "label": "Nintendo founded",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "world-war-ii",
+    "year": [1939, 1945],
+    "img": "images/world-war-ii.webp",
+    "label": "World War II",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "baffle-ball-release",
+    "year": 1931,
+    "img": "images/baffle-ball-release.webp",
+    "label": "Gottlieb releases Baffle Ball",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "pillsbury-doughboy-debut",
+    "year": 1965,
+    "img": "images/pillsbury-doughboy-debut.webp",
+    "label": "Poppin' Fresh (now Pillsbury Doughboy) makes first appearance",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "splinter-free-tp",
+    "year": 1935,
+    "img": "images/splinter-free-tp.webp",
+    "label": "Northern Tissue (now Quilted Northern) markets first splinter-free toilet paper",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "whitechapel-fatberg-discover",
+    "year": 2017,
+    "img": "images/whitechapel-fatberg-discover.webp",
+    "label": "Whitechapel fatberg discovered",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "wonder-bread-whole-grain-white-release",
+    "year": 2006,
+    "img": "images/wonder-bread-whole-grain-white-release.webp",
+    "label": "Wonder Bread releases whole grain white bread",
+    "funFact": "",
+    "category": ""
+  },
+  {
+    "id": "mike-powell-longjump-wr",
+    "year": 1991,
+    "img": "images/mike-powell-longjump-wr.webp",
+    "label": "Mike Powell sets the long jump world record",
+    "funFact": "",
+    "category": ""
+  }
+]
